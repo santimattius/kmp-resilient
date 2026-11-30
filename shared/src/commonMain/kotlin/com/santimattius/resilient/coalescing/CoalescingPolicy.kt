@@ -1,7 +1,17 @@
 package com.santimattius.resilient.coalescing
 
 import com.santimattius.resilient.composition.ResilientScope
+import com.santimattius.resilient.telemetry.CallerObservation
+import com.santimattius.resilient.telemetry.ExecutionLifecycle
+import com.santimattius.resilient.telemetry.ExecutionObservationContext
+import com.santimattius.resilient.telemetry.ExecutionOutcome
+import com.santimattius.resilient.telemetry.WorkObservation
+import com.santimattius.resilient.telemetry.executionOutcome
+import com.santimattius.resilient.telemetry.isolatedObservation
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -65,43 +75,105 @@ class CoalesceConfig {
  */
 class DefaultCoalescingPolicy(
     private val config: CoalesceConfig,
-    private val resilientScope: ResilientScope
+    private val resilientScope: ResilientScope,
 ) : CoalescingPolicy {
-    private data class Inflight(val token: Any, val deferred: Deferred<Any?>)
+    private data class Inflight(
+        val token: Any,
+        val deferred: Deferred<Any?>,
+    )
 
     private val inflight = mutableMapOf<String, Inflight>()
     private val mutex = Mutex()
 
-    @Suppress("UNCHECKED_CAST")
-    override suspend fun <T> execute(block: suspend () -> T): T =
-        executeWithKey(config.keyProvider?.invoke() ?: config.key, block)
+    private class Reservation {
+        val ready = CompletableDeferred<ObservedWork>()
+    }
 
-    /** Runs [block] coalesced under an explicit, per-execution [key]. */
-    @Suppress("UNCHECKED_CAST")
-    internal suspend fun <T> executeWithKey(key: String, block: suspend () -> T): T = coroutineScope {
+    private class ObservedWork(
+        val deferred: Deferred<Any?>,
+        val observation: WorkObservation,
+    )
 
-        val deferred: Deferred<Any?> = mutex.withLock {
-            inflight[key]?.let { return@withLock it.deferred }
+    private val observedInflight = mutableMapOf<String, Reservation>()
 
-            val token = Any()
-            val created = resilientScope.async<Any?> {
-                try {
-                    block() as Any?
-                } finally {
+    private object UnavailableWork : WorkObservation {
+        override fun finish(outcome: ExecutionOutcome) = Unit
+    }
+
+    internal suspend fun <T> executeObserved(
+        key: String?,
+        lifecycle: ExecutionLifecycle,
+        caller: CallerObservation?,
+        block: suspend () -> T,
+    ): T {
+        val resolvedKey = key ?: config.keyProvider?.invoke() ?: config.key
+        var creator = false
+        val reservation =
+            mutex.withLock {
+                observedInflight[resolvedKey] ?: Reservation().also {
+                    observedInflight[resolvedKey] = it
+                    creator = true
+                }
+            }
+        if (creator) {
+            // No suspension between reservation and publication: caller cancellation cannot strand waiters.
+            val work = isolatedObservation { lifecycle.startSharedWork() } ?: UnavailableWork
+            val deferred =
+                resilientScope.async<Any?>(
+                    context = ExecutionObservationContext(work),
+                    start = CoroutineStart.LAZY,
+                ) { block() }
+            deferred.invokeOnCompletion { failure ->
+                isolatedObservation { work.finish(failure.executionOutcome()) }
+                // Cleanup is independent of a closed owner, and callbacks never run under the mutex.
+                resilientScope.launch(context = NonCancellable, start = CoroutineStart.UNDISPATCHED) {
                     mutex.withLock {
-                        val current = inflight[key]
-                        if (current?.token === token) {
-                            inflight.remove(key)
-                        }
+                        if (observedInflight[resolvedKey] === reservation) observedInflight.remove(resolvedKey)
                     }
                 }
             }
-
-            inflight[key] = Inflight(token = token, deferred = created)
-            created
+            reservation.ready.complete(ObservedWork(deferred, work))
+            deferred.start()
         }
-
-        deferred.await() as T
+        val selected = reservation.ready.await()
+        if (caller != null) isolatedObservation { caller.joined(selected.observation) }
+        @Suppress("UNCHECKED_CAST")
+        return selected.deferred.await() as T
     }
-}
 
+    @Suppress("UNCHECKED_CAST")
+    override suspend fun <T> execute(block: suspend () -> T): T = executeWithKey(config.keyProvider?.invoke() ?: config.key, block)
+
+    /** Runs [block] coalesced under an explicit, per-execution [key]. */
+    @Suppress("UNCHECKED_CAST")
+    internal suspend fun <T> executeWithKey(
+        key: String,
+        block: suspend () -> T,
+    ): T =
+        coroutineScope {
+            val deferred: Deferred<Any?> =
+                mutex.withLock {
+                    inflight[key]?.let { return@withLock it.deferred }
+
+                    val token = Any()
+                    val created =
+                        resilientScope.async<Any?> {
+                            try {
+                                block() as Any?
+                            } finally {
+                                mutex.withLock {
+                                    val current = inflight[key]
+                                    if (current?.token === token) {
+                                        inflight.remove(key)
+                                    }
+                                }
+                            }
+                        }
+
+                    inflight[key] = Inflight(token = token, deferred = created)
+                    created
+                }
+
+            deferred.await() as T
+        }
+}
