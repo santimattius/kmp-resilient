@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ---
 ## [Unreleased]
 
+### Added
+
+- Optional `ExecutionLifecycle` hooks in both policy builders and templates, with per-caller outcomes, coroutine-local observation context and isolated observer callbacks.
+
 ### Documentation
 
 - Clarify circuit breaker current-state observation via `state` versus replay-free transition events, including late-subscriber behavior and a shared-registry example.

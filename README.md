@@ -81,6 +81,10 @@ val job = scope.launch {
 }
 ```
 
+For synchronous, per-execution observation independent of event delivery, install
+an optional [`ExecutionLifecycle`](docs/patterns/execution-lifecycle.md) with
+`lifecycle(observer)` in either policy builder or a template. Core has no tracing-backend dependency.
+
 ## Composition Order
 Outer → Inner (default):
 - Fallback → Cache → Coalesce → Timeout → Retry → Circuit Breaker → Rate Limiter → Keyed Rate Limiter → Bulkhead → Hedging → Block

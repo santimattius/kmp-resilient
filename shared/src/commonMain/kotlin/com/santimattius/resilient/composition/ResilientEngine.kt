@@ -30,6 +30,10 @@ import com.santimattius.resilient.retry.DefaultRetryPolicy
 import com.santimattius.resilient.retry.RetryPolicyConfig
 import com.santimattius.resilient.PolicyHealthSnapshot
 import com.santimattius.resilient.telemetry.ResilientEvent
+import com.santimattius.resilient.telemetry.ExecutionObservationContext
+import com.santimattius.resilient.telemetry.executionOutcome
+import com.santimattius.resilient.telemetry.isolatedObservation
+import kotlinx.coroutines.withContext
 import com.santimattius.resilient.timeout.DefaultTimeoutPolicy
 import com.santimattius.resilient.timeout.TimeoutConfig
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -213,6 +217,31 @@ internal class ResilientEngine(
      * placed in events or exceptions by the engine.
      */
     suspend fun <T> execute(input: Any?, block: Execute<T>): T {
+        val lifecycle = builder.executionLifecycle ?: return executeComposed(input, block)
+        val caller = isolatedObservation { lifecycle.startCaller(currentCoroutineContext()) }
+            ?: return executeComposed(input, block)
+        var failure: Throwable? = null
+        return try {
+            // Carry operation failures as values across withContext: JVM coroutine stack-trace
+            // recovery may otherwise copy exceptions at that added boundary.
+            withContext(ExecutionObservationContext(caller)) {
+                try {
+                    Result.success(executeComposed(input, block))
+                } catch (error: Throwable) {
+                    failure = error
+                    Result.failure(error)
+                }
+            }.getOrThrow()
+        } catch (error: Throwable) {
+            val original = failure ?: error
+            failure = original
+            throw original
+        } finally {
+            isolatedObservation { caller.finish(failure.executionOutcome()) }
+        }
+    }
+
+    private suspend fun <T> executeComposed(input: Any?, block: Execute<T>): T {
         // Deadline intercept: check for a ResilientDeadline in the coroutine context.
         // Must be read before compose() so we capture the context of the *caller*.
         val deadline = currentCoroutineContext()[ResilientDeadline.Key]

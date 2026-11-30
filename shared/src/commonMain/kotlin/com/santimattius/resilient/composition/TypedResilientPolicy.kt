@@ -119,6 +119,9 @@ class TypedResilientBuilder<Input> internal constructor() {
     internal var coalesceKeyFor: ((Input) -> String)? = null
     internal var keyedRateLimiterFactory: (() -> KeyedRateLimiter<Input, *>)? = null
 
+    /** @see ResilientBuilder.lifecycle */
+    fun lifecycle(observer: com.santimattius.resilient.telemetry.ExecutionLifecycle) = delegate.lifecycle(observer)
+
     /** @see ResilientBuilder.retry */
     fun retry(config: RetryPolicyConfig.() -> Unit) = delegate.retry(config)
 

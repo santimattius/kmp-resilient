@@ -94,6 +94,17 @@ internal data class RateLimiterNamedSpec(
  * @see hedging
  */
 class ResilientBuilder {
+    internal var executionLifecycle: com.santimattius.resilient.telemetry.ExecutionLifecycle? = null
+
+    /**
+     * Installs an optional lifecycle observer. The latest installation wins, including template
+     * overlays. The observer is shared by reference; it must create independent per-execution handles.
+     * Observer callbacks are isolated and never receive operation data or failures.
+     */
+    fun lifecycle(observer: com.santimattius.resilient.telemetry.ExecutionLifecycle) {
+        executionLifecycle = observer
+    }
+
     internal var retryConfig: RetryPolicyConfig? = null
     internal var circuitBreakerConfig: CircuitBreakerConfig? = null
     internal var circuitBreakerNamedSpec: CircuitBreakerNamedSpec? = null
@@ -362,6 +373,7 @@ class ResilientBuilder {
 
     @OptIn(ResilientExperimentalApi::class)
     internal fun mergeFrom(source: ResilientBuilder) {
+        source.executionLifecycle?.let { executionLifecycle = it }
         source.retryConfig?.let { retryConfig = it.snapshot() }
         source.circuitBreakerConfig?.let { cfg ->
             require(circuitBreakerNamedSpec == null) {
