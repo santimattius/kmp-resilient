@@ -29,6 +29,7 @@ allprojects {
 dependencies {
     dokka(project(":shared"))
     dokka(project(":resilient-test"))
+    dokka(project(":resilient-tracing"))
     dokka(project(":resilient-ktor"))
     dokka(project(":resilient-micrometer"))
     dokka(project(":resilient-otel"))
@@ -39,13 +40,15 @@ dependencies {
 // - `./gradlew apiCheck` fails when the public ABI differs from the committed dump
 //   (also wired into each module's `check` by the plugin).
 // - `./gradlew apiDump` accepts an intentional ABI change by rewriting the dumps.
-val apiValidatedModules = listOf(
-    ":shared",
-    ":resilient-test",
-    ":resilient-ktor",
-    ":resilient-micrometer",
-    ":resilient-otel",
-)
+val apiValidatedModules =
+    listOf(
+        ":shared",
+        ":resilient-test",
+        ":resilient-tracing",
+        ":resilient-ktor",
+        ":resilient-micrometer",
+        ":resilient-otel",
+    )
 
 configure(apiValidatedModules.map { project(it) }) {
     pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {

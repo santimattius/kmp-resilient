@@ -27,8 +27,11 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 ### Build and Test
 
 ```bash
-# Run all shared module checks (same as CI)
-./gradlew :shared:check
+# Run shared and tracing checks (same as CI)
+./gradlew :shared:check :resilient-tracing:check
+
+# Run tracing JVM tests
+./gradlew :resilient-tracing:jvmTest
 
 # Run tests only
 ./gradlew :shared:allTests
@@ -37,7 +40,7 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 ./gradlew :androidApp:assembleDebug
 ```
 
-CI runs `./gradlew :shared:check` on every push and pull request to `main`.
+CI runs `./gradlew :shared:check :resilient-tracing:check` on every push and pull request to `main`.
 
 ### Benchmark smoke checks
 
@@ -72,6 +75,7 @@ JS entries include Promise and event-loop scheduling overhead. The open-breaker 
 |--------|---------|
 | `shared` | Core library — resilience policies, composition DSL, telemetry |
 | `resilient-test` | Test utilities (`FaultInjector`, `PolicyBuilders`, `TestResilientScope`) |
+| `resilient-tracing` | Optional operation tracing context and backend SPI |
 | `androidApp` | Compose sample app demonstrating usage |
 | `iosApp` | SwiftUI sample app (optional for library changes) |
 | `docs/patterns/` | In-depth pattern documentation |

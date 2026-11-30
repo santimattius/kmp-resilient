@@ -17,7 +17,7 @@ jobs:
           distribution: 'zulu'
           java-version: 21
       - name: Check
-        run: ./gradlew :shared:check
+        run: ./gradlew :shared:check :resilient-tracing:check
       - name: API compatibility check
         run: ./gradlew apiCheck
 
