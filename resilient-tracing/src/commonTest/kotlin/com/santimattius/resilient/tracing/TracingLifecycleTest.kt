@@ -213,9 +213,10 @@ class TracingLifecycleTest {
                 // Coroutine stack-trace recovery can copy the shared Deferred's exception on JVM.
                 val baselineCancellation = CancellationException("operation")
                 val hookless = resilient(scope) { coalesce { key = "k" } }
-                val baseline = assertFailsWith<CancellationException> {
-                    hookless.execute<Int> { throw baselineCancellation }
-                }
+                val baseline =
+                    assertFailsWith<CancellationException> {
+                        hookless.execute<Int> { throw baselineCancellation }
+                    }
                 assertEquals(baseline::class, thrown::class)
                 assertEquals(baseline.message, thrown.message)
                 assertEquals(baseline === baselineCancellation, thrown === cancellation)
