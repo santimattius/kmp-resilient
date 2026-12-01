@@ -40,7 +40,12 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 ./gradlew :androidApp:assembleDebug
 ```
 
-CI runs `./gradlew :shared:check :resilient-tracing:check` on every push and pull request to `main`.
+CI runs `./gradlew :shared:check :resilient-tracing:check` on pushes to `main`
+and pull requests targeting `main`. During the optional tracing review chain, PRs
+also run CI when their base is `feat/tracing-integration`,
+`feat/tracing-lifecycle`, or `feat/tracing-coalescing`. Pushes to feature branches
+alone do not trigger this workflow. Earlier chain stages retain their existing
+shared-module checks until the tracing module is introduced.
 
 ### Benchmark smoke checks
 
