@@ -3,7 +3,12 @@ on:
   push:
     branches: [ main ]
   pull_request:
-    branches: [ main ]
+    # Tracing child PRs target their immediate parent branch.
+    branches:
+      - main
+      - feat/tracing-integration
+      - feat/tracing-lifecycle
+      - feat/tracing-coalescing
 jobs:
   check:
     name: Verify Code
