@@ -11,10 +11,14 @@ import com.santimattius.resilient.telemetry.isolatedObservation
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * A policy that *coalesces* concurrent requests by key.
@@ -100,6 +104,7 @@ class DefaultCoalescingPolicy(
         override fun finish(outcome: ExecutionOutcome) = Unit
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     internal suspend fun <T> executeObserved(
         key: String?,
         lifecycle: ExecutionLifecycle,
@@ -110,7 +115,15 @@ class DefaultCoalescingPolicy(
         var creator = false
         val reservation =
             mutex.withLock {
-                observedInflight[resolvedKey] ?: Reservation().also {
+                val existing = observedInflight[resolvedKey]
+                val reusable =
+                    existing?.takeUnless {
+                        it.ready.isCompleted &&
+                            it.ready
+                                .getCompleted()
+                                .deferred.isCompleted
+                    }
+                reusable ?: Reservation().also {
                     observedInflight[resolvedKey] = it
                     creator = true
                 }
@@ -123,6 +136,8 @@ class DefaultCoalescingPolicy(
                     context = ExecutionObservationContext(work),
                     start = CoroutineStart.LAZY,
                 ) { block() }
+            // Publish before installing the handler: an already-cancelled owner can invoke it immediately.
+            reservation.ready.complete(ObservedWork(deferred, work))
             deferred.invokeOnCompletion { failure ->
                 isolatedObservation { work.finish(failure.executionOutcome()) }
                 // Cleanup is independent of a closed owner, and callbacks never run under the mutex.
@@ -132,11 +147,15 @@ class DefaultCoalescingPolicy(
                     }
                 }
             }
-            reservation.ready.complete(ObservedWork(deferred, work))
             deferred.start()
         }
-        val selected = reservation.ready.await()
-        if (caller != null) isolatedObservation { caller.joined(selected.observation) }
+        val selected =
+            withContext(NonCancellable) {
+                reservation.ready.await().also {
+                    if (caller != null) isolatedObservation { caller.joined(it.observation) }
+                }
+            }
+        currentCoroutineContext().ensureActive()
         @Suppress("UNCHECKED_CAST")
         return selected.deferred.await() as T
     }
