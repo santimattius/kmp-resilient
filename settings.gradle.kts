@@ -31,6 +31,7 @@ dependencyResolutionManagement {
 include(":androidApp")
 include(":shared")
 include(":resilient-test")
+include(":resilient-tracing")
 include(":resilient-otel")
 include(":resilient-micrometer")
 include(":resilient-ktor")

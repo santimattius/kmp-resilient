@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Optional `ExecutionLifecycle` hooks in both policy builders and templates, with per-caller outcomes, independent coalesced-work observations and caller links, coroutine-local observation context and isolated observer callbacks.
+- New `resilient-tracing` multiplatform module with coroutine correlation and an extensible backend SPI; platform adapters are not bundled.
 
 ### Fixed
 

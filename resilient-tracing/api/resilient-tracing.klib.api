@@ -1,0 +1,45 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, macosArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.santimattius.resilient:resilient-tracing>
+final enum class com.santimattius.resilient.tracing/TraceKind : kotlin/Enum<com.santimattius.resilient.tracing/TraceKind> { // com.santimattius.resilient.tracing/TraceKind|null[0]
+    enum entry CALLER // com.santimattius.resilient.tracing/TraceKind.CALLER|null[0]
+    enum entry SHARED_WORK // com.santimattius.resilient.tracing/TraceKind.SHARED_WORK|null[0]
+
+    final val entries // com.santimattius.resilient.tracing/TraceKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.santimattius.resilient.tracing/TraceKind> // com.santimattius.resilient.tracing/TraceKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.santimattius.resilient.tracing/TraceKind // com.santimattius.resilient.tracing/TraceKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.santimattius.resilient.tracing/TraceKind> // com.santimattius.resilient.tracing/TraceKind.values|values#static(){}[0]
+}
+
+abstract interface com.santimattius.resilient.tracing/TraceBackend { // com.santimattius.resilient.tracing/TraceBackend|null[0]
+    abstract fun start(com.santimattius.resilient.tracing/TraceKind, com.santimattius.resilient.tracing/TraceReference?): com.santimattius.resilient.tracing/TraceSpan // com.santimattius.resilient.tracing/TraceBackend.start|start(com.santimattius.resilient.tracing.TraceKind;com.santimattius.resilient.tracing.TraceReference?){}[0]
+}
+
+abstract interface com.santimattius.resilient.tracing/TraceReference // com.santimattius.resilient.tracing/TraceReference|null[0]
+
+abstract interface com.santimattius.resilient.tracing/TraceSpan { // com.santimattius.resilient.tracing/TraceSpan|null[0]
+    abstract val reference // com.santimattius.resilient.tracing/TraceSpan.reference|{}reference[0]
+        abstract fun <get-reference>(): com.santimattius.resilient.tracing/TraceReference // com.santimattius.resilient.tracing/TraceSpan.reference.<get-reference>|<get-reference>(){}[0]
+
+    abstract fun end(com.santimattius.resilient.telemetry/ExecutionOutcome) // com.santimattius.resilient.tracing/TraceSpan.end|end(com.santimattius.resilient.telemetry.ExecutionOutcome){}[0]
+    abstract fun link(com.santimattius.resilient.tracing/TraceReference) // com.santimattius.resilient.tracing/TraceSpan.link|link(com.santimattius.resilient.tracing.TraceReference){}[0]
+}
+
+final class com.santimattius.resilient.tracing/TraceParent : kotlin.coroutines/AbstractCoroutineContextElement { // com.santimattius.resilient.tracing/TraceParent|null[0]
+    constructor <init>(com.santimattius.resilient.tracing/TraceBackend, com.santimattius.resilient.tracing/TraceReference) // com.santimattius.resilient.tracing/TraceParent.<init>|<init>(com.santimattius.resilient.tracing.TraceBackend;com.santimattius.resilient.tracing.TraceReference){}[0]
+
+    final object Key : kotlin.coroutines/CoroutineContext.Key<com.santimattius.resilient.tracing/TraceParent> // com.santimattius.resilient.tracing/TraceParent.Key|null[0]
+}
+
+final class com.santimattius.resilient.tracing/TracingLifecycle : com.santimattius.resilient.telemetry/ExecutionLifecycle { // com.santimattius.resilient.tracing/TracingLifecycle|null[0]
+    constructor <init>(com.santimattius.resilient.tracing/TraceBackend) // com.santimattius.resilient.tracing/TracingLifecycle.<init>|<init>(com.santimattius.resilient.tracing.TraceBackend){}[0]
+
+    final fun startCaller(kotlin.coroutines/CoroutineContext): com.santimattius.resilient.telemetry/CallerObservation // com.santimattius.resilient.tracing/TracingLifecycle.startCaller|startCaller(kotlin.coroutines.CoroutineContext){}[0]
+    final fun startSharedWork(): com.santimattius.resilient.telemetry/WorkObservation // com.santimattius.resilient.tracing/TracingLifecycle.startSharedWork|startSharedWork(){}[0]
+}
