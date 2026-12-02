@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Optional `ExecutionLifecycle` hooks in both policy builders and templates, with per-caller outcomes, independent coalesced-work observations and caller links, coroutine-local observation context and isolated observer callbacks.
 
+### Fixed
+
+- Observed coalescing no longer reuses completed work for new calls and retains the work link for callers cancelled before publication, without shielding the operation wait.
+
 ### Documentation
 
 - Clarify circuit breaker current-state observation via `state` versus replay-free transition events, including late-subscriber behavior and a shared-registry example.
