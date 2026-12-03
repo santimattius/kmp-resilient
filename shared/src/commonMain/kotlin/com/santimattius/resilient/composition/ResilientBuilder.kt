@@ -1,24 +1,24 @@
 package com.santimattius.resilient.composition
 
+import com.santimattius.resilient.PolicyHealthSnapshot
 import com.santimattius.resilient.ResilientPolicy
 import com.santimattius.resilient.annotations.ResilientExperimentalApi
-import com.santimattius.resilient.chaos.ChaosConfig
-import com.santimattius.resilient.coalescing.CoalesceConfig
 import com.santimattius.resilient.bulkhead.BulkheadConfig
 import com.santimattius.resilient.bulkhead.BulkheadRegistry
 import com.santimattius.resilient.bulkhead.DefaultBulkhead
 import com.santimattius.resilient.cache.CacheConfig
 import com.santimattius.resilient.cache.CacheHandle
+import com.santimattius.resilient.chaos.ChaosConfig
 import com.santimattius.resilient.circuitbreaker.CircuitBreakerConfig
 import com.santimattius.resilient.circuitbreaker.CircuitBreakerRegistry
 import com.santimattius.resilient.circuitbreaker.DefaultCircuitBreaker
+import com.santimattius.resilient.coalescing.CoalesceConfig
 import com.santimattius.resilient.fallback.FallbackConfig
 import com.santimattius.resilient.hedging.HedgingConfig
 import com.santimattius.resilient.ratelimiter.DefaultRateLimiter
 import com.santimattius.resilient.ratelimiter.RateLimiterConfig
 import com.santimattius.resilient.ratelimiter.RateLimiterRegistry
 import com.santimattius.resilient.retry.RetryPolicyConfig
-import com.santimattius.resilient.PolicyHealthSnapshot
 import com.santimattius.resilient.telemetry.ResilientEvent
 import com.santimattius.resilient.timeout.TimeoutConfig
 import kotlinx.coroutines.flow.SharedFlow
@@ -36,7 +36,7 @@ typealias Execute<T> = suspend () -> T
 internal data class BulkheadNamedSpec(
     val registry: BulkheadRegistry,
     val name: String,
-    val configure: BulkheadConfig.() -> Unit
+    val configure: BulkheadConfig.() -> Unit,
 )
 
 /**
@@ -46,7 +46,7 @@ internal data class BulkheadNamedSpec(
 internal data class CircuitBreakerNamedSpec(
     val registry: CircuitBreakerRegistry,
     val name: String,
-    val configure: CircuitBreakerConfig.() -> Unit
+    val configure: CircuitBreakerConfig.() -> Unit,
 )
 
 /**
@@ -55,7 +55,7 @@ internal data class CircuitBreakerNamedSpec(
 internal data class RateLimiterNamedSpec(
     val registry: RateLimiterRegistry,
     val name: String,
-    val configure: RateLimiterConfig.() -> Unit
+    val configure: RateLimiterConfig.() -> Unit,
 )
 
 /**
@@ -94,6 +94,17 @@ internal data class RateLimiterNamedSpec(
  * @see hedging
  */
 class ResilientBuilder {
+    internal var executionLifecycle: com.santimattius.resilient.telemetry.ExecutionLifecycle? = null
+
+    /**
+     * Installs an optional lifecycle observer. The latest installation wins, including template
+     * overlays. The observer is shared by reference; it must create independent per-execution handles.
+     * Observer callbacks are isolated and never receive operation data or failures.
+     */
+    fun lifecycle(observer: com.santimattius.resilient.telemetry.ExecutionLifecycle) {
+        executionLifecycle = observer
+    }
+
     internal var retryConfig: RetryPolicyConfig? = null
     internal var circuitBreakerConfig: CircuitBreakerConfig? = null
     internal var circuitBreakerNamedSpec: CircuitBreakerNamedSpec? = null
@@ -106,6 +117,7 @@ class ResilientBuilder {
     internal var coalesceConfig: CoalesceConfig? = null
     internal var fallbackConfig: FallbackConfig<Any?>? = null
     internal var hedgingConfig: HedgingConfig? = null
+
     @ResilientExperimentalApi
     internal var chaosConfig: ChaosConfig? = null
     internal var compositionOrder: CompositionOrder = CompositionOrder.DEFAULT
@@ -148,7 +160,7 @@ class ResilientBuilder {
     fun circuitBreakerNamed(
         registry: CircuitBreakerRegistry,
         name: String,
-        config: CircuitBreakerConfig.() -> Unit
+        config: CircuitBreakerConfig.() -> Unit,
     ) {
         require(circuitBreakerConfig == null) {
             "Cannot use circuitBreakerNamed(...) together with circuitBreaker { }; choose one."
@@ -180,7 +192,7 @@ class ResilientBuilder {
     fun rateLimiterNamed(
         registry: RateLimiterRegistry,
         name: String,
-        configure: RateLimiterConfig.() -> Unit
+        configure: RateLimiterConfig.() -> Unit,
     ) {
         require(rateLimiterConfig == null) {
             "Cannot use rateLimiterNamed(...) together with rateLimiter { }; choose one."
@@ -209,7 +221,11 @@ class ResilientBuilder {
      *
      * Cannot be combined with [bulkhead] in the same builder.
      */
-    fun bulkheadNamed(registry: BulkheadRegistry, name: String, config: BulkheadConfig.() -> Unit) {
+    fun bulkheadNamed(
+        registry: BulkheadRegistry,
+        name: String,
+        config: BulkheadConfig.() -> Unit,
+    ) {
         require(bulkheadConfig == null) {
             "Cannot use bulkheadNamed(...) together with bulkhead { }; choose one."
         }
@@ -362,6 +378,7 @@ class ResilientBuilder {
 
     @OptIn(ResilientExperimentalApi::class)
     internal fun mergeFrom(source: ResilientBuilder) {
+        source.executionLifecycle?.let { executionLifecycle = it }
         source.retryConfig?.let { retryConfig = it.snapshot() }
         source.circuitBreakerConfig?.let { cfg ->
             require(circuitBreakerNamedSpec == null) {
@@ -444,7 +461,7 @@ class ResilientBuilder {
 @OptIn(ResilientExperimentalApi::class)
 fun resilient(
     resilientScope: ResilientScope,
-    block: ResilientBuilder.() -> Unit
+    block: ResilientBuilder.() -> Unit,
 ): ResilientPolicy {
     val builder = ResilientBuilder().apply(block)
     val engine = ResilientEngine(builder, resilientScope)

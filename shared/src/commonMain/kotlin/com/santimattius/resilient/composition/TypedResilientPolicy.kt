@@ -44,9 +44,8 @@ import kotlinx.coroutines.flow.SharedFlow
  * @see ResilienceTemplate
  */
 class TypedResilientPolicy<Input> internal constructor(
-    private val engine: ResilientEngine
+    private val engine: ResilientEngine,
 ) : AutoCloseable {
-
     /**
      * Operational events of this policy. Keyed rate limiting is reported as the keyless
      * [ResilientEvent.KeyedRateLimited]; cache events carry a redacted key. Neither the input nor
@@ -91,8 +90,10 @@ class TypedResilientPolicy<Input> internal constructor(
      *   [com.santimattius.resilient.ResilientPolicy.execute]. A keyed limiter at bucket capacity throws
      *   [com.santimattius.resilient.ratelimiter.KeyedRateLimiterCapacityExceededException].
      */
-    suspend fun <T> execute(input: Input, block: suspend (Input) -> T): T =
-        engine.execute(input) { block(input) }
+    suspend fun <T> execute(
+        input: Input,
+        block: suspend (Input) -> T,
+    ): T = engine.execute(input) { block(input) }
 
     /**
      * Releases policy-owned resources (for example the cache cleanup job). State owned by named
@@ -119,6 +120,9 @@ class TypedResilientBuilder<Input> internal constructor() {
     internal var coalesceKeyFor: ((Input) -> String)? = null
     internal var keyedRateLimiterFactory: (() -> KeyedRateLimiter<Input, *>)? = null
 
+    /** @see ResilientBuilder.lifecycle */
+    fun lifecycle(observer: com.santimattius.resilient.telemetry.ExecutionLifecycle) = delegate.lifecycle(observer)
+
     /** @see ResilientBuilder.retry */
     fun retry(config: RetryPolicyConfig.() -> Unit) = delegate.retry(config)
 
@@ -129,7 +133,7 @@ class TypedResilientBuilder<Input> internal constructor() {
     fun circuitBreakerNamed(
         registry: CircuitBreakerRegistry,
         name: String,
-        config: CircuitBreakerConfig.() -> Unit
+        config: CircuitBreakerConfig.() -> Unit,
     ) = delegate.circuitBreakerNamed(registry, name, config)
 
     /** @see ResilientBuilder.rateLimiter */
@@ -139,7 +143,7 @@ class TypedResilientBuilder<Input> internal constructor() {
     fun rateLimiterNamed(
         registry: RateLimiterRegistry,
         name: String,
-        configure: RateLimiterConfig.() -> Unit
+        configure: RateLimiterConfig.() -> Unit,
     ) = delegate.rateLimiterNamed(registry, name, configure)
 
     /**
@@ -180,7 +184,7 @@ class TypedResilientBuilder<Input> internal constructor() {
     fun <K> keyedRateLimiterNamed(
         registry: KeyedRateLimiterRegistry,
         name: String,
-        config: KeyedRateLimiterConfig<Input, K>.() -> Unit
+        config: KeyedRateLimiterConfig<Input, K>.() -> Unit,
     ) {
         requireKeyedNotConfigured()
         keyedRateLimiterFactory = { registry.getOrCreate(name, config) }
@@ -196,8 +200,11 @@ class TypedResilientBuilder<Input> internal constructor() {
     fun bulkhead(config: BulkheadConfig.() -> Unit) = delegate.bulkhead(config)
 
     /** @see ResilientBuilder.bulkheadNamed */
-    fun bulkheadNamed(registry: BulkheadRegistry, name: String, config: BulkheadConfig.() -> Unit) =
-        delegate.bulkheadNamed(registry, name, config)
+    fun bulkheadNamed(
+        registry: BulkheadRegistry,
+        name: String,
+        config: BulkheadConfig.() -> Unit,
+    ) = delegate.bulkheadNamed(registry, name, config)
 
     /** @see ResilientBuilder.timeout */
     fun timeout(config: TimeoutConfig.() -> Unit) = delegate.timeout(config)
@@ -272,7 +279,7 @@ class TypedResilientBuilder<Input> internal constructor() {
  */
 fun <Input> resilientFor(
     resilientScope: ResilientScope,
-    block: TypedResilientBuilder<Input>.() -> Unit
+    block: TypedResilientBuilder<Input>.() -> Unit,
 ): TypedResilientPolicy<Input> {
     val builder = TypedResilientBuilder<Input>().apply(block)
     val delegate = builder.delegate
@@ -292,11 +299,14 @@ fun <Input> resilientFor(
     }
     @Suppress("UNCHECKED_CAST")
     val cacheKeyFor = builder.cacheKeyFor as ((Any?) -> String)?
+
     @Suppress("UNCHECKED_CAST")
     val coalesceKeyFor = builder.coalesceKeyFor as ((Any?) -> String)?
+
     @Suppress("UNCHECKED_CAST")
-    val keyedFactory = builder.keyedRateLimiterFactory
-        as (() -> KeyedRateLimiter<Any?, *>)?
+    val keyedFactory =
+        builder.keyedRateLimiterFactory
+            as (() -> KeyedRateLimiter<Any?, *>)?
     return TypedResilientPolicy(ResilientEngine(builder.delegate, resilientScope, keyedFactory, cacheKeyFor, coalesceKeyFor))
 }
 
@@ -307,6 +317,5 @@ fun <Input> resilientFor(
  * @param block Configures the policies of this typed policy.
  * @return A new [TypedResilientPolicy]; see the [ResilientScope] overload for the validation rules.
  */
-fun <Input> CoroutineScope.resilientFor(
-    block: TypedResilientBuilder<Input>.() -> Unit
-): TypedResilientPolicy<Input> = resilientFor(this.asResilientScope(), block)
+fun <Input> CoroutineScope.resilientFor(block: TypedResilientBuilder<Input>.() -> Unit): TypedResilientPolicy<Input> =
+    resilientFor(this.asResilientScope(), block)

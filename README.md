@@ -81,6 +81,10 @@ val job = scope.launch {
 }
 ```
 
+For synchronous, per-execution observation independent of event delivery, install
+an optional [`ExecutionLifecycle`](docs/patterns/execution-lifecycle.md) with
+`lifecycle(observer)` in either policy builder or a template. Core has no tracing-backend dependency.
+
 ## Composition Order
 Outer → Inner (default):
 - Fallback → Cache → Coalesce → Timeout → Retry → Circuit Breaker → Rate Limiter → Keyed Rate Limiter → Bulkhead → Hedging → Block
@@ -586,6 +590,10 @@ scope.launch { policy.events.collect { println(it) } }
 - `shouldRetryOnStatus` only applies in inline DSL mode. BYO policy users must wire `shouldRetryResult` inside the policy's own `RetryPolicyConfig`.
 - `retryOnlyIdempotent = true` skips the entire policy (retry, circuit breaker, timeout) for POST and PATCH — not just retry — to preserve at-most-once semantics.
 - `hedging` is not supported in Ktor plugin context (incompatible with single-request `on(Send)` hook).
+
+## Optional operation tracing
+
+For caller and coalesced-work tracing with a pluggable backend, see [resilient-tracing](resilient-tracing/README.md). Platform adapters are not bundled.
 
 ## Telemetry Exporters
 
