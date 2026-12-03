@@ -31,6 +31,24 @@ required. Observer callbacks receive no inputs, results, keys or operation excep
 The context supplied at start is for correlation only; observers must not retain or
 export unrelated context elements.
 
+## Coalesced work
+
+When coalescing is configured, one independently owned work observation represents each
+in-flight operation. Every participating caller, including the creator, is linked to that
+work. Cancelling a caller does not cancel the shared work; its outcome describes the work
+itself, not any individual caller. Closing the owning `ResilientScope` cancels the work,
+including work that has not started, and its returned handle is finished once.
+
+The shared coroutine carries only `ExecutionObservationContext(work)` for correlation;
+it does not inherit the caller's Job, dispatcher, deadline, or other context. Nested
+policies can use that work as their parent. A link can arrive after work has finished;
+observers must keep work handles usable for linking. A caller selected before work is
+published is linked even if it is cancelled while awaiting publication; its cancellation
+still propagates without cancelling the work. A new call selected after work has completed
+starts a new operation rather than reusing its result. If work start throws, a no-op work
+handle is used so successful caller starts can still receive their link. Callback failure
+never affects the operation, and callbacks are not invoked under the coalescing mutex.
+
 ## Observer responsibilities
 
 - Callbacks must be fast, non-blocking, non-suspending and thread-safe.

@@ -9,7 +9,11 @@ import com.santimattius.resilient.telemetry.ExecutionObservationContext
 import com.santimattius.resilient.telemetry.ExecutionOutcome
 import com.santimattius.resilient.telemetry.WorkObservation
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
@@ -20,7 +24,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.time.Duration.Companion.seconds
 
-@OptIn(ResilientExperimentalApi::class)
+@OptIn(ResilientExperimentalApi::class, ExperimentalCoroutinesApi::class)
 class ExecutionLifecycleTest {
     private class Recorder : ExecutionLifecycle {
         val outcomes = mutableListOf<ExecutionOutcome>()
@@ -68,6 +72,41 @@ class ExecutionLifecycleTest {
                     legacy.close()
                     policy.close()
                 }
+            }
+        }
+
+    @Test
+    fun `job cancellation preserves boundary failure and finishes once`() =
+        runTest {
+            ResilientScope().use { scope ->
+                val recorder = Recorder()
+                val policy = resilient(scope) { lifecycle(recorder) }
+                var fromBlock: CancellationException? = null
+                var fromPolicy: CancellationException? = null
+                val caller =
+                    launch {
+                        try {
+                            policy.execute<Unit> {
+                                try {
+                                    awaitCancellation()
+                                } catch (error: CancellationException) {
+                                    fromBlock = error
+                                    throw error
+                                }
+                            }
+                        } catch (error: CancellationException) {
+                            fromPolicy = error
+                            throw error
+                        }
+                    }
+                runCurrent()
+                caller.cancel(CancellationException("caller cancelled"))
+                caller.join()
+                kotlin.test.assertNotNull(fromBlock)
+                assertSame(fromBlock, fromPolicy)
+                assertEquals(listOf(ExecutionOutcome.CANCELLED), recorder.outcomes)
+                assertNull(currentCoroutineContext()[ExecutionObservationContext])
+                policy.close()
             }
         }
 

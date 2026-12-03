@@ -591,6 +591,10 @@ scope.launch { policy.events.collect { println(it) } }
 - `retryOnlyIdempotent = true` skips the entire policy (retry, circuit breaker, timeout) for POST and PATCH — not just retry — to preserve at-most-once semantics.
 - `hedging` is not supported in Ktor plugin context (incompatible with single-request `on(Send)` hook).
 
+## Optional operation tracing
+
+For caller and coalesced-work tracing with a pluggable backend, see [resilient-tracing](resilient-tracing/README.md). Platform adapters are not bundled.
+
 ## Telemetry Exporters
 
 The `resilient-otel` and `resilient-micrometer` modules bridge `policy.events` (a `SharedFlow<ResilientEvent>`) into your observability backend. Both are **JVM-only** and marked `@ResilientExperimentalApi`.
