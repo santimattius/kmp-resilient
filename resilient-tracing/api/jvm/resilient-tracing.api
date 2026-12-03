@@ -1,0 +1,35 @@
+public abstract interface class com/santimattius/resilient/tracing/TraceBackend {
+	public abstract fun start (Lcom/santimattius/resilient/tracing/TraceKind;Lcom/santimattius/resilient/tracing/TraceReference;)Lcom/santimattius/resilient/tracing/TraceSpan;
+}
+
+public final class com/santimattius/resilient/tracing/TraceKind : java/lang/Enum {
+	public static final field CALLER Lcom/santimattius/resilient/tracing/TraceKind;
+	public static final field SHARED_WORK Lcom/santimattius/resilient/tracing/TraceKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santimattius/resilient/tracing/TraceKind;
+	public static fun values ()[Lcom/santimattius/resilient/tracing/TraceKind;
+}
+
+public final class com/santimattius/resilient/tracing/TraceParent : kotlin/coroutines/AbstractCoroutineContextElement {
+	public static final field Key Lcom/santimattius/resilient/tracing/TraceParent$Key;
+	public fun <init> (Lcom/santimattius/resilient/tracing/TraceBackend;Lcom/santimattius/resilient/tracing/TraceReference;)V
+}
+
+public final class com/santimattius/resilient/tracing/TraceParent$Key : kotlin/coroutines/CoroutineContext$Key {
+}
+
+public abstract interface class com/santimattius/resilient/tracing/TraceReference {
+}
+
+public abstract interface class com/santimattius/resilient/tracing/TraceSpan {
+	public abstract fun end (Lcom/santimattius/resilient/telemetry/ExecutionOutcome;)V
+	public abstract fun getReference ()Lcom/santimattius/resilient/tracing/TraceReference;
+	public abstract fun link (Lcom/santimattius/resilient/tracing/TraceReference;)V
+}
+
+public final class com/santimattius/resilient/tracing/TracingLifecycle : com/santimattius/resilient/telemetry/ExecutionLifecycle {
+	public fun <init> (Lcom/santimattius/resilient/tracing/TraceBackend;)V
+	public fun startCaller (Lkotlin/coroutines/CoroutineContext;)Lcom/santimattius/resilient/telemetry/CallerObservation;
+	public fun startSharedWork ()Lcom/santimattius/resilient/telemetry/WorkObservation;
+}
+

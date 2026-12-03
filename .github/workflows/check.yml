@@ -3,7 +3,12 @@ on:
   push:
     branches: [ main ]
   pull_request:
-    branches: [ main ]
+    # Tracing child PRs target their immediate parent branch.
+    branches:
+      - main
+      - feat/tracing-integration
+      - feat/tracing-lifecycle
+      - feat/tracing-coalescing
 jobs:
   check:
     name: Verify Code
@@ -17,7 +22,7 @@ jobs:
           distribution: 'zulu'
           java-version: 21
       - name: Check
-        run: ./gradlew :shared:check
+        run: ./gradlew :shared:check :resilient-tracing:check
       - name: API compatibility check
         run: ./gradlew apiCheck
 

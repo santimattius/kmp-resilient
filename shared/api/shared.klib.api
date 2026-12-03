@@ -41,6 +41,18 @@ final enum class com.santimattius.resilient.composition/OrderablePolicyType : ko
     final fun values(): kotlin/Array<com.santimattius.resilient.composition/OrderablePolicyType> // com.santimattius.resilient.composition/OrderablePolicyType.values|values#static(){}[0]
 }
 
+final enum class com.santimattius.resilient.telemetry/ExecutionOutcome : kotlin/Enum<com.santimattius.resilient.telemetry/ExecutionOutcome> { // com.santimattius.resilient.telemetry/ExecutionOutcome|null[0]
+    enum entry CANCELLED // com.santimattius.resilient.telemetry/ExecutionOutcome.CANCELLED|null[0]
+    enum entry FAILURE // com.santimattius.resilient.telemetry/ExecutionOutcome.FAILURE|null[0]
+    enum entry SUCCESS // com.santimattius.resilient.telemetry/ExecutionOutcome.SUCCESS|null[0]
+
+    final val entries // com.santimattius.resilient.telemetry/ExecutionOutcome.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.santimattius.resilient.telemetry/ExecutionOutcome> // com.santimattius.resilient.telemetry/ExecutionOutcome.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.santimattius.resilient.telemetry/ExecutionOutcome // com.santimattius.resilient.telemetry/ExecutionOutcome.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.santimattius.resilient.telemetry/ExecutionOutcome> // com.santimattius.resilient.telemetry/ExecutionOutcome.values|values#static(){}[0]
+}
+
 abstract interface com.santimattius.resilient.bulkhead/Bulkhead { // com.santimattius.resilient.bulkhead/Bulkhead|null[0]
     abstract suspend fun <#A1: kotlin/Any?> execute(kotlin.coroutines/SuspendFunction0<#A1>): #A1 // com.santimattius.resilient.bulkhead/Bulkhead.execute|execute(kotlin.coroutines.SuspendFunction0<0:0>){0§<kotlin.Any?>}[0]
     open fun snapshot(): com.santimattius.resilient.bulkhead/BulkheadSnapshot? // com.santimattius.resilient.bulkhead/Bulkhead.snapshot|snapshot(){}[0]
@@ -82,6 +94,21 @@ abstract interface com.santimattius.resilient.ratelimiter/RateLimiter { // com.s
 abstract interface com.santimattius.resilient.retry/RetryPolicy { // com.santimattius.resilient.retry/RetryPolicy|null[0]
     abstract suspend fun <#A1: kotlin/Any?> execute(kotlin.coroutines/SuspendFunction0<#A1>): #A1 // com.santimattius.resilient.retry/RetryPolicy.execute|execute(kotlin.coroutines.SuspendFunction0<0:0>){0§<kotlin.Any?>}[0]
 }
+
+abstract interface com.santimattius.resilient.telemetry/CallerObservation : com.santimattius.resilient.telemetry/ExecutionObservation { // com.santimattius.resilient.telemetry/CallerObservation|null[0]
+    abstract fun joined(com.santimattius.resilient.telemetry/WorkObservation) // com.santimattius.resilient.telemetry/CallerObservation.joined|joined(com.santimattius.resilient.telemetry.WorkObservation){}[0]
+}
+
+abstract interface com.santimattius.resilient.telemetry/ExecutionLifecycle { // com.santimattius.resilient.telemetry/ExecutionLifecycle|null[0]
+    abstract fun startCaller(kotlin.coroutines/CoroutineContext): com.santimattius.resilient.telemetry/CallerObservation // com.santimattius.resilient.telemetry/ExecutionLifecycle.startCaller|startCaller(kotlin.coroutines.CoroutineContext){}[0]
+    abstract fun startSharedWork(): com.santimattius.resilient.telemetry/WorkObservation // com.santimattius.resilient.telemetry/ExecutionLifecycle.startSharedWork|startSharedWork(){}[0]
+}
+
+abstract interface com.santimattius.resilient.telemetry/ExecutionObservation { // com.santimattius.resilient.telemetry/ExecutionObservation|null[0]
+    abstract fun finish(com.santimattius.resilient.telemetry/ExecutionOutcome) // com.santimattius.resilient.telemetry/ExecutionObservation.finish|finish(com.santimattius.resilient.telemetry.ExecutionOutcome){}[0]
+}
+
+abstract interface com.santimattius.resilient.telemetry/WorkObservation : com.santimattius.resilient.telemetry/ExecutionObservation // com.santimattius.resilient.telemetry/WorkObservation|null[0]
 
 abstract interface com.santimattius.resilient.timeout/TimeoutPolicy { // com.santimattius.resilient.timeout/TimeoutPolicy|null[0]
     abstract suspend fun <#A1: kotlin/Any?> execute(kotlin.coroutines/SuspendFunction0<#A1>): #A1 // com.santimattius.resilient.timeout/TimeoutPolicy.execute|execute(kotlin.coroutines.SuspendFunction0<0:0>){0§<kotlin.Any?>}[0]
@@ -313,6 +340,7 @@ final class <#A: kotlin/Any?> com.santimattius.resilient.composition/TypedResili
     final fun fallback(com.santimattius.resilient.fallback/FallbackConfig<kotlin/Any?>) // com.santimattius.resilient.composition/TypedResilientBuilder.fallback|fallback(com.santimattius.resilient.fallback.FallbackConfig<kotlin.Any?>){}[0]
     final fun hedging(kotlin/Function1<com.santimattius.resilient.hedging/HedgingConfig, kotlin/Unit>) // com.santimattius.resilient.composition/TypedResilientBuilder.hedging|hedging(kotlin.Function1<com.santimattius.resilient.hedging.HedgingConfig,kotlin.Unit>){}[0]
     final fun include(com.santimattius.resilient.composition/ResilienceTemplate) // com.santimattius.resilient.composition/TypedResilientBuilder.include|include(com.santimattius.resilient.composition.ResilienceTemplate){}[0]
+    final fun lifecycle(com.santimattius.resilient.telemetry/ExecutionLifecycle) // com.santimattius.resilient.composition/TypedResilientBuilder.lifecycle|lifecycle(com.santimattius.resilient.telemetry.ExecutionLifecycle){}[0]
     final fun rateLimiter(kotlin/Function1<com.santimattius.resilient.ratelimiter/RateLimiterConfig, kotlin/Unit>) // com.santimattius.resilient.composition/TypedResilientBuilder.rateLimiter|rateLimiter(kotlin.Function1<com.santimattius.resilient.ratelimiter.RateLimiterConfig,kotlin.Unit>){}[0]
     final fun rateLimiterNamed(com.santimattius.resilient.ratelimiter/RateLimiterRegistry, kotlin/String, kotlin/Function1<com.santimattius.resilient.ratelimiter/RateLimiterConfig, kotlin/Unit>) // com.santimattius.resilient.composition/TypedResilientBuilder.rateLimiterNamed|rateLimiterNamed(com.santimattius.resilient.ratelimiter.RateLimiterRegistry;kotlin.String;kotlin.Function1<com.santimattius.resilient.ratelimiter.RateLimiterConfig,kotlin.Unit>){}[0]
     final fun retry(kotlin/Function1<com.santimattius.resilient.retry/RetryPolicyConfig, kotlin/Unit>) // com.santimattius.resilient.composition/TypedResilientBuilder.retry|retry(kotlin.Function1<com.santimattius.resilient.retry.RetryPolicyConfig,kotlin.Unit>){}[0]
@@ -568,6 +596,7 @@ final class com.santimattius.resilient.composition/ResilientBuilder { // com.san
     final fun fallback(com.santimattius.resilient.fallback/FallbackConfig<kotlin/Any?>) // com.santimattius.resilient.composition/ResilientBuilder.fallback|fallback(com.santimattius.resilient.fallback.FallbackConfig<kotlin.Any?>){}[0]
     final fun hedging(kotlin/Function1<com.santimattius.resilient.hedging/HedgingConfig, kotlin/Unit>) // com.santimattius.resilient.composition/ResilientBuilder.hedging|hedging(kotlin.Function1<com.santimattius.resilient.hedging.HedgingConfig,kotlin.Unit>){}[0]
     final fun include(com.santimattius.resilient.composition/ResilienceTemplate) // com.santimattius.resilient.composition/ResilientBuilder.include|include(com.santimattius.resilient.composition.ResilienceTemplate){}[0]
+    final fun lifecycle(com.santimattius.resilient.telemetry/ExecutionLifecycle) // com.santimattius.resilient.composition/ResilientBuilder.lifecycle|lifecycle(com.santimattius.resilient.telemetry.ExecutionLifecycle){}[0]
     final fun rateLimiter(kotlin/Function1<com.santimattius.resilient.ratelimiter/RateLimiterConfig, kotlin/Unit>) // com.santimattius.resilient.composition/ResilientBuilder.rateLimiter|rateLimiter(kotlin.Function1<com.santimattius.resilient.ratelimiter.RateLimiterConfig,kotlin.Unit>){}[0]
     final fun rateLimiterNamed(com.santimattius.resilient.ratelimiter/RateLimiterRegistry, kotlin/String, kotlin/Function1<com.santimattius.resilient.ratelimiter/RateLimiterConfig, kotlin/Unit>) // com.santimattius.resilient.composition/ResilientBuilder.rateLimiterNamed|rateLimiterNamed(com.santimattius.resilient.ratelimiter.RateLimiterRegistry;kotlin.String;kotlin.Function1<com.santimattius.resilient.ratelimiter.RateLimiterConfig,kotlin.Unit>){}[0]
     final fun retry(kotlin/Function1<com.santimattius.resilient.retry/RetryPolicyConfig, kotlin/Unit>) // com.santimattius.resilient.composition/ResilientBuilder.retry|retry(kotlin.Function1<com.santimattius.resilient.retry.RetryPolicyConfig,kotlin.Unit>){}[0]
@@ -760,6 +789,15 @@ final class com.santimattius.resilient.retry/RetryableResultException : kotlin/E
 
     final val lastValue // com.santimattius.resilient.retry/RetryableResultException.lastValue|{}lastValue[0]
         final fun <get-lastValue>(): kotlin/Any? // com.santimattius.resilient.retry/RetryableResultException.lastValue.<get-lastValue>|<get-lastValue>(){}[0]
+}
+
+final class com.santimattius.resilient.telemetry/ExecutionObservationContext : kotlin.coroutines/AbstractCoroutineContextElement { // com.santimattius.resilient.telemetry/ExecutionObservationContext|null[0]
+    constructor <init>(com.santimattius.resilient.telemetry/ExecutionObservation) // com.santimattius.resilient.telemetry/ExecutionObservationContext.<init>|<init>(com.santimattius.resilient.telemetry.ExecutionObservation){}[0]
+
+    final val observation // com.santimattius.resilient.telemetry/ExecutionObservationContext.observation|{}observation[0]
+        final fun <get-observation>(): com.santimattius.resilient.telemetry/ExecutionObservation // com.santimattius.resilient.telemetry/ExecutionObservationContext.observation.<get-observation>|<get-observation>(){}[0]
+
+    final object Key : kotlin.coroutines/CoroutineContext.Key<com.santimattius.resilient.telemetry/ExecutionObservationContext> // com.santimattius.resilient.telemetry/ExecutionObservationContext.Key|null[0]
 }
 
 final class com.santimattius.resilient.timeout/DefaultTimeoutPolicy : com.santimattius.resilient.timeout/TimeoutPolicy { // com.santimattius.resilient.timeout/DefaultTimeoutPolicy|null[0]

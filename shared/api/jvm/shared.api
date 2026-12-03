@@ -316,6 +316,7 @@ public final class com/santimattius/resilient/composition/ResilientBuilder {
 	public final fun fallback (Lcom/santimattius/resilient/fallback/FallbackConfig;)V
 	public final fun hedging (Lkotlin/jvm/functions/Function1;)V
 	public final fun include (Lcom/santimattius/resilient/composition/ResilienceTemplate;)V
+	public final fun lifecycle (Lcom/santimattius/resilient/telemetry/ExecutionLifecycle;)V
 	public final fun rateLimiter (Lkotlin/jvm/functions/Function1;)V
 	public final fun rateLimiterNamed (Lcom/santimattius/resilient/ratelimiter/RateLimiterRegistry;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public final fun retry (Lkotlin/jvm/functions/Function1;)V
@@ -358,6 +359,7 @@ public final class com/santimattius/resilient/composition/TypedResilientBuilder 
 	public final fun include (Lcom/santimattius/resilient/composition/ResilienceTemplate;)V
 	public final fun keyedRateLimiter (Lkotlin/jvm/functions/Function1;)V
 	public final fun keyedRateLimiterNamed (Lcom/santimattius/resilient/ratelimiter/KeyedRateLimiterRegistry;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public final fun lifecycle (Lcom/santimattius/resilient/telemetry/ExecutionLifecycle;)V
 	public final fun rateLimiter (Lkotlin/jvm/functions/Function1;)V
 	public final fun rateLimiterNamed (Lcom/santimattius/resilient/ratelimiter/RateLimiterRegistry;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public final fun retry (Lkotlin/jvm/functions/Function1;)V
@@ -575,6 +577,37 @@ public final class com/santimattius/resilient/retry/RetryableResultException : j
 	public final fun getLastValue ()Ljava/lang/Object;
 }
 
+public abstract interface class com/santimattius/resilient/telemetry/CallerObservation : com/santimattius/resilient/telemetry/ExecutionObservation {
+	public abstract fun joined (Lcom/santimattius/resilient/telemetry/WorkObservation;)V
+}
+
+public abstract interface class com/santimattius/resilient/telemetry/ExecutionLifecycle {
+	public abstract fun startCaller (Lkotlin/coroutines/CoroutineContext;)Lcom/santimattius/resilient/telemetry/CallerObservation;
+	public abstract fun startSharedWork ()Lcom/santimattius/resilient/telemetry/WorkObservation;
+}
+
+public abstract interface class com/santimattius/resilient/telemetry/ExecutionObservation {
+	public abstract fun finish (Lcom/santimattius/resilient/telemetry/ExecutionOutcome;)V
+}
+
+public final class com/santimattius/resilient/telemetry/ExecutionObservationContext : kotlin/coroutines/AbstractCoroutineContextElement {
+	public static final field Key Lcom/santimattius/resilient/telemetry/ExecutionObservationContext$Key;
+	public fun <init> (Lcom/santimattius/resilient/telemetry/ExecutionObservation;)V
+	public final fun getObservation ()Lcom/santimattius/resilient/telemetry/ExecutionObservation;
+}
+
+public final class com/santimattius/resilient/telemetry/ExecutionObservationContext$Key : kotlin/coroutines/CoroutineContext$Key {
+}
+
+public final class com/santimattius/resilient/telemetry/ExecutionOutcome : java/lang/Enum {
+	public static final field CANCELLED Lcom/santimattius/resilient/telemetry/ExecutionOutcome;
+	public static final field FAILURE Lcom/santimattius/resilient/telemetry/ExecutionOutcome;
+	public static final field SUCCESS Lcom/santimattius/resilient/telemetry/ExecutionOutcome;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santimattius/resilient/telemetry/ExecutionOutcome;
+	public static fun values ()[Lcom/santimattius/resilient/telemetry/ExecutionOutcome;
+}
+
 public abstract interface class com/santimattius/resilient/telemetry/ResilientEvent {
 }
 
@@ -710,6 +743,9 @@ public final class com/santimattius/resilient/telemetry/ResilientEvent$TimeoutTr
 	public final fun getTimeout-UwyO8pc ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/santimattius/resilient/telemetry/WorkObservation : com/santimattius/resilient/telemetry/ExecutionObservation {
 }
 
 public final class com/santimattius/resilient/timeout/DefaultTimeoutPolicy : com/santimattius/resilient/timeout/TimeoutPolicy {
