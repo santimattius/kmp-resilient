@@ -1,3 +1,9 @@
+public final class com/santimattius/resilient/tracing/AndroidXTracingBackend : com/santimattius/resilient/tracing/TraceBackend {
+	public fun <init> (Landroidx/tracing/Tracer;I)V
+	public synthetic fun <init> (Landroidx/tracing/Tracer;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun start (Lcom/santimattius/resilient/tracing/TraceKind;Lcom/santimattius/resilient/tracing/TraceReference;)Lcom/santimattius/resilient/tracing/TraceSpan;
+}
+
 public abstract interface class com/santimattius/resilient/tracing/TraceBackend {
 	public abstract fun start (Lcom/santimattius/resilient/tracing/TraceKind;Lcom/santimattius/resilient/tracing/TraceReference;)Lcom/santimattius/resilient/tracing/TraceSpan;
 }

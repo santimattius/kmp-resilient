@@ -9,6 +9,7 @@ android-targetSdk = "37"
 
 composeBom = "2026.06.00"
 androidx-lifecycle = "2.11.0"
+androidx-tracing = "2.0.5"
 
 androidx-activity = "1.13.0"
 androidx-appcompat = "1.7.1"
@@ -30,6 +31,8 @@ ktor = "3.5.0"
 
 [libraries]
 #Android
+androidx-tracing = { module = "androidx.tracing:tracing", version.ref = "androidx-tracing" }
+androidx-tracing-wire = { module = "androidx.tracing:tracing-wire", version.ref = "androidx-tracing" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
 
