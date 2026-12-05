@@ -43,3 +43,10 @@ final class com.santimattius.resilient.tracing/TracingLifecycle : com.santimatti
     final fun startCaller(kotlin.coroutines/CoroutineContext): com.santimattius.resilient.telemetry/CallerObservation // com.santimattius.resilient.tracing/TracingLifecycle.startCaller|startCaller(kotlin.coroutines.CoroutineContext){}[0]
     final fun startSharedWork(): com.santimattius.resilient.telemetry/WorkObservation // com.santimattius.resilient.tracing/TracingLifecycle.startSharedWork|startSharedWork(){}[0]
 }
+
+// Targets: [js]
+final class com.santimattius.resilient.tracing/BrowserUserTimingBackend : com.santimattius.resilient.tracing/TraceBackend { // com.santimattius.resilient.tracing/BrowserUserTimingBackend|null[0]
+    constructor <init>(kotlin/Int = ..., kotlin/Int = ...) // com.santimattius.resilient.tracing/BrowserUserTimingBackend.<init>|<init>(kotlin.Int;kotlin.Int){}[0]
+
+    final fun start(com.santimattius.resilient.tracing/TraceKind, com.santimattius.resilient.tracing/TraceReference?): com.santimattius.resilient.tracing/TraceSpan // com.santimattius.resilient.tracing/BrowserUserTimingBackend.start|start(com.santimattius.resilient.tracing.TraceKind;com.santimattius.resilient.tracing.TraceReference?){}[0]
+}
