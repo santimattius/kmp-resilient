@@ -10,7 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Optional `ExecutionLifecycle` hooks in both policy builders and templates, with per-caller outcomes, independent coalesced-work observations and caller links, coroutine-local observation context and isolated observer callbacks.
-- New `resilient-tracing` multiplatform module with coroutine correlation and an extensible backend SPI; platform adapters are not bundled.
+- New `resilient-tracing` multiplatform module with coroutine correlation and an extensible backend SPI.
+- Browser JS `BrowserUserTimingBackend` records caller/shared-work intervals, outcomes and local parent/link metadata using User Timing, with bounded active spans and retained entries. Unsupported environments (including Node/workers) are no-op; Android/JVM and iOS adapters remain separate work.
 
 ### Fixed
 
