@@ -2,9 +2,11 @@ package com.santimattius.resilient
 
 import com.santimattius.resilient.cache.CacheHandle
 import com.santimattius.resilient.circuitbreaker.CircuitBreakerSnapshot
+import com.santimattius.resilient.circuitbreaker.CircuitState
 import com.santimattius.resilient.bulkhead.BulkheadSnapshot
 import com.santimattius.resilient.telemetry.ResilientEvent
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Duration
 
 /**
@@ -108,6 +110,20 @@ interface ResilientPolicy : AutoCloseable {
      * `null` if no cache was configured.
      */
     val cacheHandle: CacheHandle?
+        get() = null
+
+    /**
+     * Current circuit breaker state as a read-only [StateFlow], or `null` when no circuit breaker is
+     * configured.
+     *
+     * Works for both `circuitBreaker { }` and `circuitBreakerNamed(...)`. A collector immediately
+     * receives the current state, so late subscribers do not miss earlier transitions. For a
+     * registry-shared breaker it also reflects calls made through other policies. Only the state is
+     * exposed: the breaker itself, and its ownership, stay private to the policy.
+     *
+     * The default getter keeps existing implementations source-compatible.
+     */
+    val circuitBreakerState: StateFlow<CircuitState>?
         get() = null
 
     /**

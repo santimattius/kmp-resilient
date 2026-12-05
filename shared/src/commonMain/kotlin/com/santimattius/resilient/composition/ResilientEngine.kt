@@ -41,6 +41,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -206,6 +207,8 @@ internal class ResilientEngine(
         }
 
     val cacheHandle: CacheHandle? get() = cache
+
+    val circuitBreakerState: StateFlow<CircuitState>? get() = circuitBreaker?.state
 
     fun healthSnapshot(): PolicyHealthSnapshot =
         PolicyHealthSnapshot(

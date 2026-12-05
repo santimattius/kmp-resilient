@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `ResilientPolicy.circuitBreakerState`: read-only `StateFlow<CircuitState>?` of the configured circuit breaker (inline or named), `null` when none is configured. The default getter keeps existing implementations source-compatible.
 - Optional `ExecutionLifecycle` hooks in both policy builders and templates, with per-caller outcomes, independent coalesced-work observations and caller links, coroutine-local observation context and isolated observer callbacks.
 - New `resilient-tracing` multiplatform module with coroutine correlation and an extensible backend SPI; platform adapters are not bundled.
 

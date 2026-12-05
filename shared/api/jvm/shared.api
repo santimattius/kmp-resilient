@@ -48,12 +48,14 @@ public final class com/santimattius/resilient/RateLimiterSnapshot {
 public abstract interface class com/santimattius/resilient/ResilientPolicy : java/lang/AutoCloseable {
 	public abstract fun execute (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun getCacheHandle ()Lcom/santimattius/resilient/cache/CacheHandle;
+	public fun getCircuitBreakerState ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getEvents ()Lkotlinx/coroutines/flow/SharedFlow;
 	public fun getHealthSnapshot ()Lcom/santimattius/resilient/PolicyHealthSnapshot;
 }
 
 public final class com/santimattius/resilient/ResilientPolicy$DefaultImpls {
 	public static fun getCacheHandle (Lcom/santimattius/resilient/ResilientPolicy;)Lcom/santimattius/resilient/cache/CacheHandle;
+	public static fun getCircuitBreakerState (Lcom/santimattius/resilient/ResilientPolicy;)Lkotlinx/coroutines/flow/StateFlow;
 	public static fun getHealthSnapshot (Lcom/santimattius/resilient/ResilientPolicy;)Lcom/santimattius/resilient/PolicyHealthSnapshot;
 }
 
