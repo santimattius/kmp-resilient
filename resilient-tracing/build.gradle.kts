@@ -64,9 +64,19 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
+        // androidx.tracing publishes only Android and desktop JVM variants: keep it out of JS and Native.
+        val jvmAndAndroidMain by creating {
+            dependsOn(commonMain.get())
+            dependencies {
+                api(libs.androidx.tracing)
+            }
+        }
+        androidMain.get().dependsOn(jvmAndAndroidMain)
+        jvmMain.get().dependsOn(jvmAndAndroidMain)
         val jvmTest by getting {
             dependencies {
                 implementation(libs.junit5.api)
+                implementation(libs.androidx.tracing.wire)
                 runtimeOnly(libs.junit5.engine)
             }
         }
