@@ -11,6 +11,7 @@ import com.santimattius.resilient.cache.CacheHandle
 import com.santimattius.resilient.chaos.ChaosConfig
 import com.santimattius.resilient.circuitbreaker.CircuitBreakerConfig
 import com.santimattius.resilient.circuitbreaker.CircuitBreakerRegistry
+import com.santimattius.resilient.circuitbreaker.CircuitState
 import com.santimattius.resilient.circuitbreaker.DefaultCircuitBreaker
 import com.santimattius.resilient.coalescing.CoalesceConfig
 import com.santimattius.resilient.fallback.FallbackConfig
@@ -22,6 +23,7 @@ import com.santimattius.resilient.retry.RetryPolicyConfig
 import com.santimattius.resilient.telemetry.ResilientEvent
 import com.santimattius.resilient.timeout.TimeoutConfig
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -471,6 +473,9 @@ fun resilient(
 
         override val cacheHandle: CacheHandle?
             get() = engine.cacheHandle
+
+        override val circuitBreakerState: StateFlow<CircuitState>?
+            get() = engine.circuitBreakerState
 
         override fun getHealthSnapshot(): PolicyHealthSnapshot = engine.healthSnapshot()
 

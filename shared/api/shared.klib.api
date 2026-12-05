@@ -119,6 +119,8 @@ abstract interface com.santimattius.resilient/ResilientPolicy : kotlin/AutoClose
         abstract fun <get-events>(): kotlinx.coroutines.flow/SharedFlow<com.santimattius.resilient.telemetry/ResilientEvent> // com.santimattius.resilient/ResilientPolicy.events.<get-events>|<get-events>(){}[0]
     open val cacheHandle // com.santimattius.resilient/ResilientPolicy.cacheHandle|{}cacheHandle[0]
         open fun <get-cacheHandle>(): com.santimattius.resilient.cache/CacheHandle? // com.santimattius.resilient/ResilientPolicy.cacheHandle.<get-cacheHandle>|<get-cacheHandle>(){}[0]
+    open val circuitBreakerState // com.santimattius.resilient/ResilientPolicy.circuitBreakerState|{}circuitBreakerState[0]
+        open fun <get-circuitBreakerState>(): kotlinx.coroutines.flow/StateFlow<com.santimattius.resilient.circuitbreaker/CircuitState>? // com.santimattius.resilient/ResilientPolicy.circuitBreakerState.<get-circuitBreakerState>|<get-circuitBreakerState>(){}[0]
 
     abstract suspend fun <#A1: kotlin/Any?> execute(kotlin.coroutines/SuspendFunction0<#A1>): #A1 // com.santimattius.resilient/ResilientPolicy.execute|execute(kotlin.coroutines.SuspendFunction0<0:0>){0§<kotlin.Any?>}[0]
     open fun getHealthSnapshot(): com.santimattius.resilient/PolicyHealthSnapshot // com.santimattius.resilient/ResilientPolicy.getHealthSnapshot|getHealthSnapshot(){}[0]

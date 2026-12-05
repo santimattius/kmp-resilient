@@ -376,6 +376,8 @@ Use `policy.getHealthSnapshot()` to build health or readiness endpoints (e.g. Ku
 ```kotlin
 import com.santimattius.resilient.circuitbreaker.CircuitState
 
+To observe the circuit breaker reactively, collect `policy.circuitBreakerState`: a read-only `StateFlow<CircuitState>?` that is `null` without a circuit breaker, works for `circuitBreaker { }` and `circuitBreakerNamed(...)`, and gives late collectors the current state immediately. For a shared named breaker it also reflects calls made through other policies.
+
 val snapshot = policy.getHealthSnapshot()
 
 // Circuit breaker state
