@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicLong
  *
  * At most [maxActiveSpans] spans are active; new ones are dropped at capacity. Events contain only local IDs,
  * fixed names, outcomes and durations, never operation data. A tracer failure is isolated from callers and
- * disables this instance.
+ * disables this instance, including linkage errors from a mismatched AndroidX version.
  */
 class AndroidXTracingBackend internal constructor(
     private val sink: TraceEventSink,
@@ -90,7 +90,10 @@ class AndroidXTracingBackend internal constructor(
         return try {
             block()
             true
-        } catch (_: Exception) {
+        } catch (error: VirtualMachineError) {
+            throw error
+        } catch (_: Throwable) {
+            // Includes linkage errors from a mismatched androidx.tracing at runtime; never reach the caller.
             enabled.set(false)
             false
         }

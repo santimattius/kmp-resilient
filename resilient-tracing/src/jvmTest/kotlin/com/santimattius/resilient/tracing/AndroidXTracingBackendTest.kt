@@ -14,11 +14,15 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AndroidXTracingBackendTest {
-    private class Recorder(var enabled: Boolean = true, var failOn: Int = Int.MAX_VALUE) : TraceEventSink {
+    private class Recorder(
+        var enabled: Boolean = true,
+        var failOn: Int = Int.MAX_VALUE,
+        val failure: Throwable = IllegalStateException("sink failure"),
+    ) : TraceEventSink {
         val events = mutableListOf<TraceEvent>()
         override fun isEnabled(): Boolean = enabled
         override fun write(event: TraceEvent) {
-            if (events.size + 1 >= failOn) throw IllegalStateException("sink failure")
+            if (events.size + 1 >= failOn) throw failure
             events += event
         }
     }
@@ -128,6 +132,22 @@ class AndroidXTracingBackendTest {
         backend.start(TraceKind.CALLER, null).end(ExecutionOutcome.SUCCESS)
 
         assertEquals(1, sink.events.size)
+    }
+
+    @Test
+    fun `linkage errors from the tracer are isolated and release the reserved slot`() {
+        val sink = Recorder(failOn = 1, failure = NoClassDefFoundError("androidx/tracing/Tracer"))
+        val backend = backend(sink, maxActiveSpans = 1)
+
+        val dropped = backend.start(TraceKind.CALLER, null)
+        dropped.link(dropped.reference)
+        dropped.end(ExecutionOutcome.SUCCESS)
+
+        sink.failOn = Int.MAX_VALUE
+        assertTrue(sink.events.isEmpty())
+        // The backend is disabled after the failure, so later spans stay silent instead of throwing.
+        backend.start(TraceKind.CALLER, null).end(ExecutionOutcome.SUCCESS)
+        assertTrue(sink.events.isEmpty())
     }
 
     @Test
