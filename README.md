@@ -595,7 +595,7 @@ scope.launch { policy.events.collect { println(it) } }
 
 ## Optional operation tracing
 
-For caller and coalesced-work tracing with a pluggable backend, see [resilient-tracing](resilient-tracing/README.md). Browser JS applications can use its bounded `BrowserUserTimingBackend`, and Android/JVM applications can use `AndroidXTracingBackend` with their own AndroidX `Tracer`; an iOS adapter is not bundled.
+For caller and coalesced-work tracing with a pluggable backend, see [resilient-tracing](resilient-tracing/README.md). Browser JS applications can use its bounded `BrowserUserTimingBackend`, Android/JVM applications can use `AndroidXTracingBackend` with their own AndroidX `Tracer`, and iOS applications can use `SignpostTraceBackend` for Apple Instruments.
 
 ## Telemetry Exporters
 

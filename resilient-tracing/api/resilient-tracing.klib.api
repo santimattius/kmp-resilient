@@ -1,5 +1,6 @@
 // Klib ABI Dump
 // Targets: [iosArm64, iosSimulatorArm64, iosX64, js, macosArm64]
+// Alias: ios => [iosArm64, iosSimulatorArm64, iosX64]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -42,6 +43,13 @@ final class com.santimattius.resilient.tracing/TracingLifecycle : com.santimatti
 
     final fun startCaller(kotlin.coroutines/CoroutineContext): com.santimattius.resilient.telemetry/CallerObservation // com.santimattius.resilient.tracing/TracingLifecycle.startCaller|startCaller(kotlin.coroutines.CoroutineContext){}[0]
     final fun startSharedWork(): com.santimattius.resilient.telemetry/WorkObservation // com.santimattius.resilient.tracing/TracingLifecycle.startSharedWork|startSharedWork(){}[0]
+}
+
+// Targets: [ios]
+final class com.santimattius.resilient.tracing/SignpostTraceBackend : com.santimattius.resilient.tracing/TraceBackend { // com.santimattius.resilient.tracing/SignpostTraceBackend|null[0]
+    constructor <init>(kotlin/Int = ...) // com.santimattius.resilient.tracing/SignpostTraceBackend.<init>|<init>(kotlin.Int){}[0]
+
+    final fun start(com.santimattius.resilient.tracing/TraceKind, com.santimattius.resilient.tracing/TraceReference?): com.santimattius.resilient.tracing/TraceSpan // com.santimattius.resilient.tracing/SignpostTraceBackend.start|start(com.santimattius.resilient.tracing.TraceKind;com.santimattius.resilient.tracing.TraceReference?){}[0]
 }
 
 // Targets: [js]

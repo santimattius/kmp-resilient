@@ -44,11 +44,22 @@ kotlin {
 
     macosArm64()
 
+    // The explicit Android/JVM hierarchy disables the default source-set template.
+    val iosMain = sourceSets.create("iosMain") { dependsOn(sourceSets.commonMain.get()) }
+    val iosTest = sourceSets.create("iosTest") { dependsOn(sourceSets.commonTest.get()) }
     listOf(
         iosX64(),
         iosArm64(),
         iosSimulatorArm64(),
     ).forEach { iosTarget ->
+        val main = iosTarget.compilations.getByName("main")
+        main.defaultSourceSet.dependsOn(iosMain)
+        main.defaultSourceSet.kotlin.srcDir("src/iosSignpostInterop/kotlin")
+        main.cinterops.create("signpost") {
+            defFile(project.file("src/nativeInterop/cinterop/signpost.def"))
+            includeDirs(project.file("src/nativeInterop/cinterop"))
+        }
+        iosTarget.compilations.getByName("test").defaultSourceSet.dependsOn(iosTest)
         iosTarget.binaries.framework {
             baseName = "ResilientTracing"
             isStatic = true
@@ -79,6 +90,15 @@ kotlin {
                 implementation(libs.androidx.tracing.wire)
                 runtimeOnly(libs.junit5.engine)
             }
+        }
+    }
+}
+
+dokka {
+    dokkaSourceSets.configureEach {
+        // All three leaves compile the same private binding. Document the public API in iosMain.
+        if (name in setOf("iosArm64Main", "iosSimulatorArm64Main", "iosX64Main")) {
+            suppress.set(true)
         }
     }
 }
