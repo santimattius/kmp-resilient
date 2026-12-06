@@ -27,6 +27,9 @@ kotlin {
             implementation(projects.resilientTracing)
             implementation(libs.kotlinx.coroutines.core)
         }
+        androidMain.dependencies {
+            implementation(libs.androidx.tracing.wire)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
