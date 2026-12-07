@@ -11,7 +11,7 @@ val policy = resilient(scope) {
 val result = policy.execute { fetch() }
 ```
 
-Import `com.santimattius.resilient.tracing.TracingLifecycle` and the composition DSL. The artifact provides the common SPI, a browser User Timing adapter and an Android/JVM AndroidX Tracing adapter. For other backends, implement `TraceBackend` and `TraceSpan` in an adapter; choose fixed names for `TraceKind.CALLER` and `TraceKind.SHARED_WORK`. Callbacks must be fast, non-blocking and thread-safe; adapters may implement sampling. References are opaque and belong to the exact backend instance that created them. Keep each span reference usable for links even after its span ends.
+Import `com.santimattius.resilient.tracing.TracingLifecycle` and the composition DSL. The artifact provides the common SPI, adapters for browser User Timing, Android/JVM AndroidX Tracing, and iOS Apple Instruments. For other backends, implement `TraceBackend` and `TraceSpan` in an adapter; choose fixed names for `TraceKind.CALLER` and `TraceKind.SHARED_WORK`. Callbacks must be fast, non-blocking and thread-safe; adapters may implement sampling. References are opaque and belong to the exact backend instance that created them. Keep each span reference usable for links even after its span ends.
 
 One caller span surrounds each execution. Coalescing creates a separate root work span and links every caller, including its creator, to that work. Work may finish before a late link arrives. Outcomes are `SUCCESS`, `FAILURE` or `CANCELLED`; successful cache and fallback returns are successes. No inputs, results, keys or exceptions are provided to the SPI. Core isolates callback failures; a backend must clean up if `start` allocates and throws. If reading a returned span's reference fails, the module attempts to end it with `FAILURE`.
 
@@ -39,6 +39,24 @@ val policy = resilient(scope) { lifecycle(TracingLifecycle(backend)) }
 - Inspect the output by flushing the sink and opening the Perfetto trace in `ui.perfetto.dev`. AndroidX Tracing 2.x is in-process only. This is wall-clock tracing, not OpenTelemetry distributed tracing and not CPU profiling.
 
 Run adapter tests with `./gradlew :resilient-tracing:jvmTest`.
+
+## iOS: Apple Instruments
+
+In `iosMain`, pass the backend to your policy like any other tracing adapter:
+
+```kotlin
+import com.santimattius.resilient.tracing.SignpostTraceBackend
+import com.santimattius.resilient.tracing.TracingLifecycle
+
+val backend = SignpostTraceBackend(maxActiveSpans = 256)
+val policy = resilient(scope) { lifecycle(TracingLifecycle(backend)) }
+```
+
+Record with Instruments' `os_signpost` instrument and filter to subsystem `io.github.santimattius.resilient.tracing`, category `PointsOfInterest`. See `resilient.caller` and `resilient.shared-work` as wall-clock intervals, including time spent suspended. `resilient.link` is a separate event carrying the caller and work IDs, not a native graph edge. A caller's begin event carries its parent ID (`0` means no parent), and the end event carries the outcome. No operation data is recorded.
+
+- The adapter is iOS-only. It drops new spans when signposts are unavailable or the active-span limit is reached. Completion is idempotent; intervals can overlap and finish in any order.
+- When a simulator harness launches outside Instruments, signposts may be off. For a local test app, `OSLogPreferences` in its `Info.plist` can enable `Signpost-Enabled` under the subsystem and category above. No app-wide logging configuration is installed by the backend.
+- Run deterministic backend tests with `./gradlew :resilient-tracing:iosSimulatorArm64Test`. A test run is not an Instruments capture.
 
 ## Browser User Timing
 

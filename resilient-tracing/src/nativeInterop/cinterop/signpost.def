@@ -1,0 +1,2 @@
+headers = signpost_wrapper.h
+package = com.santimattius.resilient.tracing.signpost

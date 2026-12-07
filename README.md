@@ -595,7 +595,7 @@ scope.launch { policy.events.collect { println(it) } }
 
 ## Optional operation tracing
 
-For caller and coalesced-work tracing with a pluggable backend, see [resilient-tracing](resilient-tracing/README.md). Browser JS applications can use its bounded `BrowserUserTimingBackend`, and Android/JVM applications can use `AndroidXTracingBackend` with their own AndroidX `Tracer`; an iOS adapter is not bundled.
+For caller and coalesced-work tracing with a pluggable backend, see [resilient-tracing](resilient-tracing/README.md). Browser JS applications can use its bounded `BrowserUserTimingBackend`, Android/JVM applications can use `AndroidXTracingBackend` with their own AndroidX `Tracer`, and iOS applications can use `SignpostTraceBackend` for Apple Instruments.
 
 ## Telemetry Exporters
 
@@ -664,6 +664,7 @@ Micrometer counters carry additional tags where available — for example, `Circ
 A ready-to-run sample is available at:
 - `androidApp/src/main/kotlin/com/santimattius/kmp/ResilientExample.kt` — core policy demo
 - `androidApp/src/main/kotlin/com/santimattius/kmp/KtorDemoScreen.kt` — Ktor plugin demo (503 → 503 → 200 retry sequence)
+- [`sample-shared`](sample-shared/README.md) — one shared tracing scenario, runnable from the Android and iOS sample apps
 
 Use it from `MainActivity`:
 ```kotlin

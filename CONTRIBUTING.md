@@ -81,6 +81,7 @@ JS entries include Promise and event-loop scheduling overhead. The open-breaker 
 | `shared` | Core library — resilience policies, composition DSL, telemetry |
 | `resilient-test` | Test utilities (`FaultInjector`, `PolicyBuilders`, `TestResilientScope`) |
 | `resilient-tracing` | Optional operation tracing context and backend SPI |
+| `sample-shared` | Internal, unpublished Kotlin Multiplatform scenarios used by the Android and iOS sample apps |
 | `androidApp` | Compose sample app demonstrating usage |
 | `iosApp` | SwiftUI sample app (optional for library changes) |
 | `docs/patterns/` | In-depth pattern documentation |

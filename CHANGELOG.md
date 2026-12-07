@@ -13,7 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Optional `ExecutionLifecycle` hooks in both policy builders and templates, with per-caller outcomes, independent coalesced-work observations and caller links, coroutine-local observation context and isolated observer callbacks.
 - New `resilient-tracing` multiplatform module with coroutine correlation and an extensible backend SPI.
 - Android/JVM `AndroidXTracingBackend` in `resilient-tracing` writes correlated caller/shared-work start, end and link events through an application-owned AndroidX Tracing `Tracer` (stub by default), with bounded active spans and failure isolation. `androidx.tracing` 2.0.5 is a dependency of the Android and JVM variants only.
-- Browser JS `BrowserUserTimingBackend` records caller/shared-work intervals, outcomes and local parent/link metadata using User Timing, with bounded active spans and retained entries. Unsupported environments (including Node/workers) are no-op; Android/JVM and iOS adapters remain separate work.
+- iOS `SignpostTraceBackend` in `resilient-tracing` records bounded caller and shared-work intervals and separate link events for Apple Instruments.
+- Browser JS `BrowserUserTimingBackend` records caller/shared-work intervals, outcomes and local parent/link metadata using User Timing, with bounded active spans and retained entries. Unsupported environments (including Node/workers) are no-op.
 
 ### Fixed
 
