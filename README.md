@@ -664,6 +664,7 @@ Micrometer counters carry additional tags where available — for example, `Circ
 A ready-to-run sample is available at:
 - `androidApp/src/main/kotlin/com/santimattius/kmp/ResilientExample.kt` — core policy demo
 - `androidApp/src/main/kotlin/com/santimattius/kmp/KtorDemoScreen.kt` — Ktor plugin demo (503 → 503 → 200 retry sequence)
+- [`sample-shared`](sample-shared/README.md) — one shared tracing scenario, runnable from the Android and iOS sample apps
 
 Use it from `MainActivity`:
 ```kotlin

@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 
@@ -33,7 +34,7 @@ fun DemoApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
     MaterialTheme {
         Column(modifier = Modifier.fillMaxSize()) {
-            TabRow(selectedTabIndex = selectedTab) {
+            TabRow(selectedTabIndex = selectedTab, modifier = Modifier.statusBarsPadding()) {
                 Tab(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
@@ -44,10 +45,16 @@ fun DemoApp() {
                     onClick = { selectedTab = 1 },
                     text = { Text("Ktor Plugin") },
                 )
+                Tab(
+                    selected = selectedTab == 2,
+                    onClick = { selectedTab = 2 },
+                    text = { Text("Tracing") },
+                )
             }
             when (selectedTab) {
                 0 -> ResilientExample()
                 1 -> KtorDemoScreen()
+                2 -> TracingDemoScreen()
             }
         }
     }
