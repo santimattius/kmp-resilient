@@ -29,6 +29,7 @@ dependencyResolutionManagement {
 }
 
 include(":androidApp")
+include(":sample-shared")
 include(":shared")
 include(":resilient-test")
 include(":resilient-tracing")
