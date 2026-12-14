@@ -17,9 +17,23 @@ One caller span surrounds each execution. Coalescing creates a separate root wor
 
 Nested calls automatically use a compatible active observation as parent. For externally created context use `withContext(TraceParent(backend, reference)) { policy.execute { ... } }`, providing a reference owned by that backend. A compatible explicit parent takes precedence over the active observation; references from other backend instances are ignored. Coroutine context is restored on exit, and no thread-local span, caller job, dispatcher or deadline is propagated into shared work. Cancelling a caller does not cancel its shared work.
 
+## Platform support
+
+| Target | Built-in recording backend |
+|---|---|
+| Android, JVM | `AndroidXTracingBackend` → Perfetto events |
+| JS in a browser window with User Timing Level 3 | `BrowserUserTimingBackend` → Performance API measures and marks |
+| JS in Node.js or workers | No built-in recording; the browser backend is a no-op |
+| iOS ARM64 devices and iOS ARM64/x64 simulators | `SignpostTraceBackend` → Instruments signposts |
+| macOS ARM64 | Common SPI only; supply your own `TraceBackend` |
+
+The table describes the targets configured for `resilient-tracing`, not release availability. Operation tracing is separate from the experimental JVM-only [`resilient-otel` metrics bridge](../README.md#opentelemetry). That bridge increments counters from `ResilientEvent`; it does not provide a tracing backend, emit OpenTelemetry spans, or propagate distributed trace context.
+
+To leave operation tracing off, omit `lifecycle(...)`. The engine then skips observation creation and trace-context installation. Installing a lifecycle with an inactive backend is not the same: lifecycle callbacks still run.
+
 ## Android and JVM: AndroidX Tracing
 
-The application owns the tracer. The library never installs a global tracer and defaults to AndroidX's no-op stub tracer, so tracing costs almost nothing until you pass a real one:
+The application owns the tracer. The library never installs a global tracer and defaults to AndroidX's no-op stub tracer. Pass a real tracer to record events:
 
 ```kotlin
 import androidx.tracing.wire.TraceDriver

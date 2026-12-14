@@ -595,7 +595,7 @@ scope.launch { policy.events.collect { println(it) } }
 
 ## Optional operation tracing
 
-For caller and coalesced-work tracing with a pluggable backend, see [resilient-tracing](resilient-tracing/README.md). Browser JS applications can use its bounded `BrowserUserTimingBackend`, Android/JVM applications can use `AndroidXTracingBackend` with their own AndroidX `Tracer`, and iOS applications can use `SignpostTraceBackend` for Apple Instruments.
+For caller and coalesced-work tracing with a pluggable backend, see [resilient-tracing](resilient-tracing/README.md) and its [platform support matrix](resilient-tracing/README.md#platform-support). Operation tracing is opt-in; leave `lifecycle(...)` unset to keep it off.
 
 ## Telemetry Exporters
 
@@ -605,7 +605,7 @@ The `resilient-otel` and `resilient-micrometer` modules bridge `policy.events` (
 
 ### OpenTelemetry
 
-Exports each `ResilientEvent` to an OpenTelemetry `Meter` as a named counter. Depends on `io.opentelemetry:opentelemetry-api`.
+`resilient-otel` increments a named counter for each collected `ResilientEvent` using a `Meter` supplied by your application. It depends on `io.opentelemetry:opentelemetry-api` and does not configure an SDK or exporter. This bridge records metrics only: it does not emit OpenTelemetry spans or propagate distributed trace context.
 
 ```kotlin
 import com.santimattius.resilient.annotations.ResilientExperimentalApi
